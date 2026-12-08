@@ -24,7 +24,7 @@
   }
 })();
 
-/* Align the desktop icon to Website Maintenance & Support without shifting columns. */
+/* Align desktop legal links to Website Maintenance & Support without shifting columns. */
 (() => {
   const footer = document.querySelector('footer.site-footer');
   const grid = footer?.querySelector('.footer-studio-grid');
@@ -51,7 +51,7 @@
     }
     const reference = services.querySelector('a[href="/website-maintenance"]');
     const svg = social?.querySelector('svg');
-    if (!reference || !social || !icon || !svg) return;
+    if (!reference) return;
     // Use the last non-whitespace character, including when the link wraps.
     const walker = document.createTreeWalker(reference, NodeFilter.SHOW_TEXT);
     let text, last;
@@ -62,6 +62,12 @@
     range.setStart(last, end - 1);
     range.setEnd(last, end);
     const available = Math.max(0, boundary.right - range.getBoundingClientRect().right);
+    if (!social || !icon || !svg) {
+      footer.style.setProperty('--footer-services-end-space', `${available}px`);
+      footer.style.removeProperty('--footer-icon-end-padding');
+      footer.style.removeProperty('--footer-icon-justify');
+      return;
+    }
     const svgBounds = svg.getBoundingClientRect();
     const glyphEndSpace = svgBounds.right - icon.getBoundingClientRect().right;
     const centeredInset = (social.getBoundingClientRect().width - svgBounds.width) / 2 + glyphEndSpace;

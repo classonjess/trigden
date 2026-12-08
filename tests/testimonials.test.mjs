@@ -26,18 +26,20 @@ test('five distinct testimonials keep existing client wording and Google attribu
  assert(read('testimonials.css').includes('#E6B65C'));
  assert(section.includes('https://www.google.com/maps/place/Trigden+Studio/data=!4m2!3m1!1s0x0:0xfcb1ae0ee7b20da9'));
 });
-test('shared footer LinkedIn is accessible on every page that has a footer',()=>{
+test('shared footer keeps the privacy link without personal social links or empty icons',()=>{
  let count=0;
  for(const file of readdirSync(new URL('../',import.meta.url)).filter(f=>f.endsWith('.html'))){
   const html=read(file);if(!html.includes('<footer'))continue;count++;
-  assert.equal((html.match(/class="footer-linkedin"/g)||[]).length,1,file);
-  assert.match(html,/<a class="footer-linkedin" href="https:\/\/www.linkedin.com\/in\/jessicaclasson" target="_blank" rel="noopener noreferrer" aria-label="Jessica Classon on LinkedIn">/);
+  assert.match(html,/<div class="footer-legal"><a href="\/privacy">Privacy Policy<\/a><\/div>/,file);
+  assert(!html.includes('footer-linkedin'),file);
+  assert(!/linkedin\.com\/in\//i.test(html),file);
  }assert.equal(count,11);
 });
-test('LinkedIn identifies the Person without adding review-star schema',()=>{
+test('the founder uses a first name without personal social references or review-star schema',()=>{
  const about=JSON.parse(read('about.html').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
  assert.equal(about.mainEntity['@type'],'Person');
- assert.deepEqual(about.mainEntity.sameAs,['https://www.linkedin.com/in/jessicaclasson']);
+ assert.equal(about.mainEntity.name,'Jess');
+ assert.equal(about.mainEntity.sameAs,undefined);
  for(const file of readdirSync(new URL('../',import.meta.url)).filter(f=>f.endsWith('.html'))){
   for(const match of read(file).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)){
    const schema=JSON.parse(match[1]);assert(!/"(?:aggregateRating|reviewRating|Review)"/.test(JSON.stringify(schema)),file);

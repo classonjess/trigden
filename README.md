@@ -1,6 +1,6 @@
 # Trigden Studio
 
-Static website for Trigden Studio. The homepage introduces custom websites for Denver small businesses, shows recent projects, and sends quote requests to the existing Formspree form. The About page is `about.html`. The Services page is `services.html`.
+Static website for Trigden Studio. The homepage introduces custom websites for businesses of all sizes, locally and nationwide, shows recent projects, and sends quote requests to the existing Formspree form. The About page is `about.html`. The Services page is `services.html`.
 
 ## Run locally
 

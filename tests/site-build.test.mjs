@@ -35,7 +35,12 @@ test('production output preserves every approved page, runtime asset and image b
  const sourceImages=(await files(path.join(root,'images'))).filter(file=>file!=='.DS_Store').map(file=>'images/'+file);
  const expected=[...PUBLIC_FILES,...sourceImages,...VIDEO_FILES].sort();
  assert.deepEqual(result.files,expected);assert.deepEqual(await files(output),expected);
- for(const file of expected)assert.equal(hash(await readFile(path.join(output,file))),hash(await readFile(path.join(root,file))),file);
+ for(const file of expected){
+  const contents=await readFile(path.join(output,file));
+  assert.equal(hash(contents),hash(await readFile(path.join(root,file))),file);
+  assert(!/classon/i.test(file),'Private surname in published filename: '+file);
+  assert(!/classon/i.test(contents.toString('latin1')),'Private surname in published file: '+file);
+ }
  assert.deepEqual((await files(path.join(output,'video'))).sort(),['hero-desktop-crf22.mp4','hero-mobile-crf22.mp4']);
  for(const missing of ['video/website-banner-720.mp4','tests','scripts','functions','README.md','.git','.env'])await assert.rejects(stat(path.join(output,missing)),{code:'ENOENT'});
  assert.equal(hash(await readFile(path.join(root,'video/website-banner-720.mp4'))),hash(original));

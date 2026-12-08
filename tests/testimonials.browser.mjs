@@ -138,7 +138,7 @@ try{
  await page.setViewportSize({width,height:1000});
  for(const path of ['/','/about','/services','/web-design','/website-maintenance','/seo','/graphic-design','/contact','/privacy','/terms','/404.html']){
   const response=await page.goto(base+path,{waitUntil:'load'});assert.equal(response.status(),200,path);
-  const linkedin=page.getByRole('link',{name:'Jessica Classon on LinkedIn',exact:true});assert.equal(await linkedin.count(),1,path);assert.equal(await linkedin.getAttribute('href'),'https://www.linkedin.com/in/jessicaclasson');
+  const privacy=page.locator('.footer-legal a[href="/privacy"]');assert.equal(await privacy.count(),1,path);assert.equal(await page.locator('.footer-linkedin, a[href*="linkedin.com/in/"]').count(),0,path);
   const schemas=await page.locator('script[type="application/ld+json"]').allTextContents();schemas.forEach(s=>JSON.parse(s));
   await page.evaluate(()=>document.fonts.ready);
   if(width>768)await page.waitForFunction(()=>{
@@ -147,20 +147,19 @@ try{
    const range=document.createRange();
    const end=reference.firstChild.textContent.trimEnd().length;
    range.setStart(reference.firstChild,end-1);range.setEnd(reference.firstChild,end);
-   return Math.abs(footer.querySelector('.footer-linkedin svg path').getBoundingClientRect().right-range.getBoundingClientRect().right)<=2;
+   return Math.abs(footer.querySelector('.footer-legal a[href="/privacy"]').getBoundingClientRect().right-range.getBoundingClientRect().right)<=2;
   });
   else {
-   const layout=await linkedin.evaluate(a=>{
-    const privacy=a.previousElementSibling.getBoundingClientRect();
+   const layout=await privacy.evaluate(a=>{
+    const privacy=a.getBoundingClientRect();
     const copyright=document.querySelector('.footer-copyright').getBoundingClientRect();
     return {left:privacy.left-copyright.left,gap:privacy.top-copyright.bottom};
    });
    assert.equal(layout.left,0,'Mobile links share the copyright left edge');
    assert(Math.abs(layout.gap-12)<1,'Mobile gap stays 12px, including at 768px');
   }
-  const gap=await linkedin.evaluate(a=>a.getBoundingClientRect().left-a.previousElementSibling.getBoundingClientRect().right);
-  assert.equal(gap,20,'Footer link spacing is preserved');
-  assert.deepEqual(await linkedin.evaluate(a=>{const r=a.getBoundingClientRect();return [r.width,r.height]}),[44,44],'Accessible target remains fixed');
+  assert((await privacy.boundingBox()).height>=44,'Privacy link keeps an accessible target');
+  assert.equal(await page.locator('.footer-legal a').count(),1,'No empty social link or spacer remains');
  }
  }
  await context.close();
